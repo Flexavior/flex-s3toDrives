@@ -4,7 +4,8 @@ import { entryId } from '../lib/s3';
 import { formatBytes, formatDate } from '../lib/format';
 import {
   AlertIcon,
-  ArrowUpIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   BucketIcon,
   FileIcon,
   FolderIcon,
@@ -146,32 +147,38 @@ export function Browser({
                     {item.label}
                   </button>
                 )}
-                {!isLast && <span className="crumb-sep">/</span>}
+                {!isLast && (
+                  <span className="crumb-sep" aria-hidden="true">
+                    <ChevronRightIcon />
+                  </span>
+                )}
               </span>
             );
           })}
           {loading && <span className="loading-tag">Loading…</span>}
         </nav>
         <div className="toolbar-actions">
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => onNavigate(upPrefix)}
-            disabled={!browser?.prefix}
-            aria-label="Up one folder"
-            title="Up one folder"
-          >
-            <ArrowUpIcon />
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={onRefresh}
-            aria-label="Refresh folder"
-            title="Refresh folder"
-          >
-            <RefreshIcon />
-          </button>
+          <div className="icon-btn-group" role="group" aria-label="Folder navigation">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => onNavigate(upPrefix)}
+              disabled={!browser?.prefix}
+              aria-label="Parent folder"
+              title="Parent folder"
+            >
+              <ChevronLeftIcon width={18} height={18} />
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={onRefresh}
+              aria-label="Refresh folder"
+              title="Refresh folder"
+            >
+              <RefreshIcon />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -191,7 +198,7 @@ export function Browser({
         </span>
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-primary browser-transfer-btn"
           onClick={onTransfer}
           disabled={selectedCount === 0 || resolving || Boolean(transferHint)}
           title={transferHint ?? undefined}

@@ -1,6 +1,8 @@
-# Bucket Bridge
+# Bucket to Drives
 
-A static, browser-only SPA that copies files from any S3-compatible bucket to **Google Drive** (Shared Drive or My Drive) or to your **local disk**.
+A static, browser-only SPA by **Flexavior** that copies files from any S3-compatible bucket to **Google Drive** (Shared Drive or My Drive) or to your **local disk**.
+
+Licensed under the [MIT License](LICENSE).
 
 Works with DigitalOcean Spaces, AWS S3, MinIO, Backblaze B2, Cloudflare R2, and other S3-compatible services. There is no backend: the tab talks directly to the bucket and to Google, so credentials never leave the browser's memory.
 
@@ -184,4 +186,4 @@ tools/
 | Drive `403 insufficientFilePermissions` | The account needs edit access to the target Shared Drive folder |
 | Chrome asks to allow multiple downloads | Expected in Browser downloads mode — allow it once. For large batches use **Folder on disk** (desktop Chrome/Edge) |
 | Folder on disk disabled | Read the note above the option: it needs desktop Chrome or Edge, a secure page (`http://localhost` or HTTPS), and a normal browser tab rather than an embedded preview iframe |
-| Completed downloads open in new tabs | Some browsers and in-app previews reopen each saved file. Use desktop Chrome/Edge with **Folder on disk** for bulk transfers |
+| Completed downloads open in new tabs | The app warns before multi-file browser downloads and runs them **one at a time**; browsers may still open JPEGs/PDFs in tabs. For bulk transfers use **Folder on disk** (desktop Chrome/Edge) |

@@ -166,9 +166,9 @@ export function DestinationPanel({
                   <DownloadIcon width={15} height={15} /> Browser downloads
                 </span>
                 <span className="option-desc">
-                  Saves one file per download into your browser&apos;s download folder. Chrome
-                  may ask once to allow multiple downloads; Safari and in-app previews can open
-                  each finished file in a new tab.
+                  Saves to your default Downloads folder (one browser download per file). You
+                  will be warned before large batches — some browsers still open previews in new
+                  tabs (common with JPEGs).
                 </span>
               </span>
             </label>

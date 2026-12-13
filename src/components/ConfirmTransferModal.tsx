@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import type { ResolvedFile, TransferTarget } from '../types';
+import { DOWNLOADS_MODE_WARNING } from '../lib/downloads-warning';
 import { formatBytes } from '../lib/format';
+import { AlertIcon } from './icons';
 
 export interface PendingBatch {
   files: ResolvedFile[];
@@ -36,6 +38,9 @@ export function ConfirmTransferModal({ batch, onCancel, onConfirm }: ConfirmTran
   }, [onCancel]);
 
   const largest = batch.files.reduce((max, file) => Math.max(max, file.size), 0);
+  const browserDownloads =
+    batch.target.kind === 'local' && batch.target.mode === 'downloads';
+  const multiDownload = browserDownloads && batch.files.length > 1;
 
   return (
     <div
@@ -83,12 +88,20 @@ export function ConfirmTransferModal({ batch, onCancel, onConfirm }: ConfirmTran
             Google tokens expire after about an hour; long transfers may need a re-sign-in.
           </p>
         ) : batch.target.mode === 'downloads' ? (
-          <p className="hint">
-            Chrome may ask once to allow multiple automatic downloads. All files land in the
-            same folder.
-            {batch.files.length > 20 &&
-              ' For batches this size, Folder on disk (desktop Chrome or Edge) is the reliable path — it writes each file directly instead of triggering one browser save per file.'}
-          </p>
+          <div
+            className={multiDownload ? 'modal-warn' : 'info-box modal-note'}
+            role={multiDownload ? 'alert' : 'status'}
+          >
+            {multiDownload && <AlertIcon width={16} height={16} />}
+            <div>
+              <p className="modal-warn-title">Allow multiple file downloads?</p>
+              <p className="modal-warn-body">{DOWNLOADS_MODE_WARNING}</p>
+              <p className="hint modal-warn-foot">
+                Chrome may ask once to allow automatic downloads. Files are saved one at a time to
+                reduce load, but tabs may still open per browser behavior.
+              </p>
+            </div>
+          </div>
         ) : (
           <p className="hint">
             Subfolders are recreated inside the selected folder. Existing files with the same
@@ -100,8 +113,15 @@ export function ConfirmTransferModal({ batch, onCancel, onConfirm }: ConfirmTran
           <button type="button" className="btn btn-ghost" onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" className="btn btn-primary" onClick={onConfirm} autoFocus>
-            Start transfer
+          <button
+            type="button"
+            className={multiDownload ? 'btn btn-danger' : 'btn btn-primary'}
+            onClick={onConfirm}
+            autoFocus
+          >
+            {multiDownload
+              ? `Download ${batch.files.length.toLocaleString()} files anyway`
+              : 'Start transfer'}
           </button>
         </div>
       </div>

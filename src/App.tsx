@@ -15,6 +15,11 @@ import {
   stripEndpointUserinfo,
   validateConfig,
 } from './lib/s3';
+import {
+  acknowledgeDownloadsWarning,
+  DOWNLOADS_MODE_WARNING,
+  hasAcknowledgedDownloadsWarning,
+} from './lib/downloads-warning';
 import { folderPickerHint, folderPickerStatus, pickDirectory, supportsFolderPicker } from './lib/local';
 import { signInToDrive, type DriveSessionToken } from './lib/drive';
 import { loadPrefs, savePrefs } from './lib/prefs';
@@ -322,6 +327,31 @@ export default function App() {
     [selectedEntries],
   );
 
+  const requestLocalMode = useCallback(
+    (mode: LocalMode) => {
+      setLocalError('');
+      if (
+        mode === 'downloads' &&
+        localMode !== 'downloads' &&
+        !hasAcknowledgedDownloadsWarning()
+      ) {
+        setGuard({
+          title: 'Allow multiple file downloads?',
+          body: DOWNLOADS_MODE_WARNING,
+          confirmLabel: 'Use browser downloads',
+          danger: true,
+          run: () => {
+            acknowledgeDownloadsWarning();
+            setLocalMode('downloads');
+          },
+        });
+        return;
+      }
+      setLocalMode(mode);
+    },
+    [localMode],
+  );
+
   const chooseFolder = useCallback(async () => {
     setLocalError('');
     setPicking(true);
@@ -486,11 +516,11 @@ export default function App() {
             <BucketIcon width={22} height={22} />
           </span>
           <div className="brand-text">
-            <span className="brand-name">Bucket Bridge</span>
-            <span className="brand-tag">S3 → Drive or disk, in your browser</span>
+            <span className="brand-name">Bucket to Drives</span>
+            <span className="brand-tag">Flexavior · S3 bucket to Drive or disk in your browser</span>
           </div>
         </div>
-        <div className="topbar-status">
+        <div className="topbar-status chip-group">
           {connection ? (
             <span className="badge badge-live">
               <span className="live-dot" />
@@ -528,10 +558,7 @@ export default function App() {
             tab={destTab}
             onTab={setDestTab}
             localMode={localMode}
-            onLocalMode={(mode) => {
-              setLocalMode(mode);
-              setLocalError('');
-            }}
+            onLocalMode={requestLocalMode}
             pickerStatus={pickerStatus}
             directory={localDir}
             picking={picking}
@@ -608,7 +635,11 @@ export default function App() {
                 resolveError={resolveError}
                 resolveNotice={resolveNotice}
               />
-              <TransferDrawer engine={engine} retryTarget={buildingTarget} />
+              <TransferDrawer
+                engine={engine}
+                retryTarget={buildingTarget}
+                serialDownloads={destTab === 'local' && localMode === 'downloads'}
+              />
             </>
           ) : (
             <SetupTab onLoadDemo={loadDemo} />
@@ -617,7 +648,17 @@ export default function App() {
       </div>
 
       <footer className="footer">
-        Static SPA · no backend · files stream directly from the bucket to the destination
+        <p className="footer-brand">
+          © {new Date().getFullYear()} Flexavior · MIT License
+        </p>
+        <p className="footer-meta">
+          Static SPA — no backend · files stream from the bucket to the destination in this tab
+        </p>
+        <div className="footer-links">
+          <a href="https://github.com/Flexavior/flex-s3toDrives" target="_blank" rel="noopener noreferrer">
+            Source on GitHub
+          </a>
+        </div>
       </footer>
 
       {batch && (

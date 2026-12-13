@@ -210,9 +210,18 @@ export class TransferEngine {
     }
   }
 
+  private activeConcurrency(): number {
+    const target = this.target;
+    if (target?.kind === 'local' && target.mode === 'downloads') {
+      return 1;
+    }
+    return this.concurrency;
+  }
+
   private pump(): void {
     if (!this.config || !this.target) return;
-    while (this.running < this.concurrency) {
+    const limit = this.activeConcurrency();
+    while (this.running < limit) {
       const id = this.queue.shift();
       if (!id) return;
       const job = this.jobs.find((item) => item.id === id);

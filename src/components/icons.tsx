@@ -12,7 +12,7 @@ function Svg({ children, ...props }: SvgProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -143,7 +143,23 @@ export function AlertIcon(props: IconProps) {
 export function ChevronDownIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="m6 9 6 6 6-6" />
+      <path d="M6 9l6 6 6-6" />
+    </Svg>
+  );
+}
+
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <Svg width={14} height={14} {...props}>
+      <path d="M9 6l6 6-6 6" />
+    </Svg>
+  );
+}
+
+export function ChevronLeftIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M15 6l-6 6 6 6" />
     </Svg>
   );
 }

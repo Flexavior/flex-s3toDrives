@@ -110,9 +110,11 @@ function JobRow({
 export function TransferDrawer({
   engine,
   retryTarget,
+  serialDownloads = false,
 }: {
   engine: TransferEngine;
   retryTarget: () => TransferTarget | null;
+  serialDownloads?: boolean;
 }) {
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const [open, setOpen] = useState(true);
@@ -168,9 +170,15 @@ export function TransferDrawer({
           <label className="parallel">
             Parallel
             <select
-              value={engine.getConcurrency()}
+              value={serialDownloads ? 1 : engine.getConcurrency()}
               onChange={(event) => engine.setConcurrency(Number(event.target.value))}
               aria-label="Parallel transfers"
+              disabled={serialDownloads}
+              title={
+                serialDownloads
+                  ? 'Browser downloads run one file at a time to limit tab spam.'
+                  : undefined
+              }
             >
               {[1, 2, 3, 4, 5].map((value) => (
                 <option key={value} value={value}>
@@ -205,7 +213,7 @@ export function TransferDrawer({
             aria-label={open ? 'Collapse transfers' : 'Expand transfers'}
             aria-expanded={open}
           >
-            <ChevronDownIcon className={open ? 'is-open' : ''} />
+            <ChevronDownIcon className={`icon-chevron${open ? ' is-open' : ''}`} />
           </button>
         </div>
       </div>
